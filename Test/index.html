@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spatio | Multi-Sensor Dashboard</title>
+  <style>
+    :root{--bg:#f3f6fb;--panel:#fff;--ink:#17243a;--muted:#68778d;--line:#e4eaf2;--blue:#2563eb;--blue2:#eaf1ff;--green:#12805c;--greenbg:#e8f7f0;--amber:#b76b12;--amberbg:#fff4df;--red:#c0393b;--shadow:0 8px 28px rgba(26,48,82,.07)}
+    *{box-sizing:border-box}[hidden]{display:none !important}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Tahoma,sans-serif}
+    .wrap{max-width:1500px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1e40af,#38bdf8);display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:var(--shadow)}h1{font-size:24px;margin:0 0 3px}.sub{font-size:13px;color:var(--muted)}.api-pill,.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700;background:#edf1f6;color:#617087}.dot{width:8px;height:8px;border-radius:50%;background:currentColor}.online{background:var(--greenbg);color:var(--green)}.offline{background:#eef1f5;color:#718096}.warn{background:var(--amberbg);color:var(--amber)}
+    .grid{display:grid;gap:16px}.connect-grid{grid-template-columns:1.2fr 1fr 1fr}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}.panel h2{font-size:16px;margin:0 0 14px}.panel h3{font-size:14px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.55}.mode-row{display:flex;gap:8px;margin-bottom:14px}.mode-btn{border:1px solid var(--line);background:#fff;color:#526178;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer}.mode-btn.active{border-color:#8bb2ff;background:var(--blue2);color:#1748a5}.field-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:130px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field select,.field input{width:100%;height:40px;border:1px solid #d8e0eb;border-radius:10px;background:#fff;padding:0 10px;color:var(--ink);font-size:14px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.btn.primary{background:var(--blue);color:#fff}.btn.secondary{background:#eef2f7;color:#34445c}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;margin-top:14px}.statusline{font-size:13px;margin-top:12px;color:var(--muted);min-height:20px}.error{color:var(--red)}.hint{padding:10px 12px;background:#f5f8fd;border-radius:10px;margin-top:12px;font-size:12px;color:#5b6b83;line-height:1.55}
+    .stats{grid-template-columns:repeat(4,1fr);margin:16px 0}.stat{padding:16px 18px}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:25px;font-weight:800;margin-top:5px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-title h2{font-size:18px;margin:0}.sensor-grid{grid-template-columns:repeat(3,1fr)}.sensor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sensor-head h3{margin:0;font-size:15px}.tag{font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:#eff2f6;color:#68778d}.tag.ok{background:var(--greenbg);color:var(--green)}.tag.wait{background:#eef2f7;color:#68778d}.tag.bad{background:var(--amberbg);color:var(--amber)}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f7f9fc;border:1px solid #edf1f6;border-radius:12px;padding:12px}.metric .k{font-size:11px;color:var(--muted)}.metric .v{font-size:21px;font-weight:800;margin-top:5px;white-space:nowrap}.unit{font-size:11px;font-weight:600;color:var(--muted)}.sensor-foot{font-size:11px;color:var(--muted);margin-top:12px}.thermal-grid{grid-template-columns:1.3fr .7fr;align-items:stretch}.heat-wrap{background:#101827;border-radius:14px;padding:12px}.heat-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.thermal-stats{display:grid;grid-template-columns:1fr;gap:10px}.thermal-stats .metric{background:#f7f9fc}.charts{grid-template-columns:repeat(3,1fr)}.chart-box canvas{width:100%;height:190px;display:block}.chart-title{font-size:13px;font-weight:700;margin-bottom:6px}.foot{font-size:11px;color:var(--muted);text-align:center;padding:22px 0 8px}
+    @media(max-width:1000px){.connect-grid,.sensor-grid{grid-template-columns:1fr 1fr}.thermal-grid{grid-template-columns:1fr}.charts{grid-template-columns:1fr 1fr}}
+    @media(max-width:650px){.wrap{padding:14px}.top{align-items:flex-start;flex-direction:column}.connect-grid,.sensor-grid,.stats,.charts{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.field-row{align-items:stretch}.actions .btn{flex:1}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">◈</div><div><h1>Spatio | Multi-Sensor Dashboard</h1><div class="sub">Real-time environmental & thermal monitoring</div></div></div>
+    <div id="apiPill" class="api-pill offline"><span class="dot"></span><span>Backend Offline</span></div>
+  </header>
+
+  <section class="grid connect-grid">
+    <div class="panel">
+      <h2>การเชื่อมต่อ ESP32</h2>
+      <div class="mode-row">
+        <button id="usbModeBtn" class="mode-btn active" type="button">▣ USB Serial</button>
+        <button id="wifiModeBtn" class="mode-btn" type="button">⌁ Wi-Fi / Hotspot</button>
+      </div>
+      <div id="usbFields" class="field-row">
+        <div class="field"><label for="comPort">COM Port</label><select id="comPort"><option value="">กำลังค้นหา...</option></select></div>
+        <div class="field" style="max-width:150px"><label for="baud">Baud Rate</label><select id="baud"><option>115200</option><option>460800</option></select></div>
+        <button id="refreshPorts" class="btn secondary" type="button">↻ Refresh</button>
+      </div>
+      <div id="wifiFields" class="field-row" hidden>
+        <div class="field"><label for="tcpPort">TCP Server Port</label><input id="tcpPort" type="number" min="1024" max="65535" value="5000"></div>
+      </div>
+      <div class="actions"><button id="connectBtn" class="btn primary" type="button">เริ่มเชื่อมต่อ</button><button id="disconnectBtn" class="btn secondary" type="button">หยุดการเชื่อมต่อ</button></div>
+      <div id="connectionText" class="statusline">ยังไม่ได้เชื่อมต่อ</div>
+    </div>
+    <div class="panel">
+      <h2>ขั้นตอนสำหรับ Wi-Fi</h2>
+      <div class="small">1. ให้คอมพิวเตอร์และ ESP32 เชื่อมต่อ Hotspot วงเดียวกัน</div>
+      <div class="small">Dashboard ใช้ตัวแปรตาม Firmware: latestPMS.*, coRxFrame / coSequenceNumber และ mlxFrame / mlxPayload</div>
+      <div class="small">2. เปิด CMD แล้วใช้คำสั่ง <b>ipconfig</b></div>
+      <div class="small">3. นำ IPv4 ของคอมพิวเตอร์ไปใส่ใน <b>TCP_SERVER_IP</b> ใน Firmware</div>
+      <div class="small">4. กดเริ่ม TCP Server ที่หน้านี้ก่อน แล้วจึงเปิด/รีเซ็ต ESP32</div>
+      <div class="hint">โหมด USB ใช้ COM Port ส่วนโหมด Wi-Fi ใช้ TCP Port 5000 โดย Python Backend จะเป็นตัวรับข้อมูลให้หน้าเว็บ</div>
+    </div>
+    <div class="panel">
+      <h2>สถานะระบบ</h2>
+      <div class="small">Connection</div><div id="connectionBadge" class="pill offline" style="margin:7px 0 12px">Not connected</div>
+      <div class="small">ข้อมูลล่าสุด</div><div id="lastUpdate" style="font-size:14px;font-weight:700;margin-top:5px">—</div>
+      <div class="small" style="margin-top:13px">หมายเหตุ: เลือกโหมดให้ตรงกับ Firmware ที่ Upload อยู่ใน ESP32</div>
+      <div id="errorText" class="small error" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section class="grid stats">
+    <div class="panel stat"><div class="label">TLM1 Packets Received</div><div id="packetCount" class="value">0</div></div>
+    <div class="panel stat"><div class="label">CRC Errors</div><div id="crcErrors" class="value">0</div></div>
+    <div class="panel stat"><div class="label">Malformed Packets</div><div id="malformed" class="value">0</div></div>
+    <div class="panel stat"><div class="label">Active Sensors</div><div id="activeSensors" class="value">0 / 3</div></div>
+  </section>
+
+  <div class="section-title"><h2>Sensor Monitoring</h2><span class="small">อัปเดตอัตโนมัติทุก 0.8 วินาที</span></div>
+  <section class="grid sensor-grid">
+    <div class="panel">
+      <div class="sensor-head"><h3>🌫 PMS5003ST · Dust / Environment</h3><span id="pmsStatus" class="tag wait">WAITING</span></div>
+      <div class="metric-grid">
+        <div class="metric"><div class="k">PM1.0</div><div id="pm1" class="v">—</div><div class="unit">µg/m³</div></div>
+        <div class="metric"><div class="k">PM2.5</div><div id="pm25" class="v">—</div><div class="unit">µg/m³</div></div>
+        <div class="metric"><div class="k">PM10</div><div id="pm10" class="v">—</div><div class="unit">µg/m³</div></div>
+        <div class="metric"><div class="k">Temperature</div><div id="pmsTemp" class="v">—</div><div class="unit">°C</div></div>
+        <div class="metric"><div class="k">Humidity</div><div id="humidity" class="v">—</div><div class="unit">%</div></div>
+        <div class="metric"><div class="k">HCHO Raw</div><div id="hcho" class="v">—</div><div class="unit">raw value</div></div>
+      </div>
+      <div class="small" style="margin:12px 0 7px"><b>Particle Count</b> · ค่า PC จากตัวแปร latestPMS.pc03 ถึง pc100</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="k">PC0.3</div><div id="pc03" class="v">—</div><div class="unit">counts</div></div>
+        <div class="metric"><div class="k">PC0.5</div><div id="pc05" class="v">—</div><div class="unit">counts</div></div>
+        <div class="metric"><div class="k">PC1.0</div><div id="pc10" class="v">—</div><div class="unit">counts</div></div>
+        <div class="metric"><div class="k">PC2.5</div><div id="pc25" class="v">—</div><div class="unit">counts</div></div>
+        <div class="metric"><div class="k">PC5.0</div><div id="pc50" class="v">—</div><div class="unit">counts</div></div>
+        <div class="metric"><div class="k">PC10</div><div id="pc100" class="v">—</div><div class="unit">counts</div></div>
+      </div>
+      <div id="pmsFoot" class="sensor-foot">ยังไม่มี Packet</div>
+    </div>
+    <div class="panel">
+      <div class="sensor-head"><h3>☁ ZE07-CO · Carbon Monoxide</h3><span id="coStatus" class="tag wait">WAITING</span></div>
+      <div class="metric-grid">
+        <div class="metric"><div class="k">CO Concentration</div><div id="coPpm" class="v">—</div><div class="unit">ppm</div></div>
+        <div class="metric"><div class="k">Raw</div><div id="coRaw" class="v">—</div><div class="unit">sensor count</div></div>
+        <div class="metric"><div class="k">Full Scale</div><div id="coScale" class="v">—</div><div class="unit">raw</div></div>
+      </div>
+      <div id="coChecksum" class="sensor-foot">Sensor checksum: —</div>
+      <div id="coFoot" class="sensor-foot">ยังไม่มี Packet</div>
+    </div>
+    <div class="panel">
+      <div class="sensor-head"><h3>🌡 MLX90640 · Thermal Array</h3><span id="mlxStatus" class="tag wait">WAITING</span></div>
+      <div class="metric-grid">
+        <div class="metric"><div class="k">Minimum</div><div id="thermalMin" class="v">—</div><div class="unit">°C</div></div>
+        <div class="metric"><div class="k">Average</div><div id="thermalMean" class="v">—</div><div class="unit">°C</div></div>
+        <div class="metric"><div class="k">Maximum</div><div id="thermalMax" class="v">—</div><div class="unit">°C</div></div>
+      </div>
+      <div id="mlxFoot" class="sensor-foot">ยังไม่มี Packet</div>
+    </div>
+  </section>
+
+  <div class="section-title"><h2>Thermal Visualization</h2><span class="small">32 × 24 pixels</span></div>
+  <section class="grid thermal-grid">
+    <div class="panel"><div class="heat-wrap"><canvas id="heatmap" width="640" height="480"></canvas></div><div class="small" style="margin-top:10px">แผนที่อุณหภูมิจาก MLX90640 · สีแสดงความแตกต่างของอุณหภูมิภายในเฟรม</div></div>
+    <div class="panel"><h3>Thermal Summary</h3><div class="thermal-stats"><div class="metric"><div class="k">Valid Pixels</div><div id="validPixels" class="v">—</div></div><div class="metric"><div class="k">Sensor Status</div><div id="thermalState" class="v" style="font-size:17px">Waiting</div></div><div class="metric"><div class="k">Sequence</div><div id="mlxSequence" class="v">—</div></div></div></div>
+  </section>
+
+  <div class="section-title"><h2>Live Trend</h2><span class="small">ข้อมูลย้อนหลังที่ได้รับใน Session นี้</span></div>
+  <section class="grid charts">
+    <div class="panel chart-box"><div class="chart-title">PM2.5 / PM10 (µg/m³)</div><canvas id="pmChart" width="600" height="260"></canvas></div>
+    <div class="panel chart-box"><div class="chart-title">CO Concentration (ppm)</div><canvas id="coChart" width="600" height="260"></canvas></div>
+    <div class="panel chart-box"><div class="chart-title">Temperature / Humidity</div><canvas id="envChart" width="600" height="260"></canvas></div>
+  </section>
+  <div class="foot">Spatio Multi-Sensor System · TLM1 Protocol · USB Serial / Wi-Fi TCP · PMS HCHO แสดงเป็น Raw ตาม Firmware</div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8765';
+let selectedMode = 'usb';
+let lastState = null;
+const $ = id => document.getElementById(id);
+const fmt = (v, digits=1) => v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(digits);
+const setText = (id, value) => { $(id).textContent = value; };
+
+function chooseMode(mode){
+  selectedMode = mode;
+  $('usbModeBtn').classList.toggle('active', mode === 'usb');
+  $('wifiModeBtn').classList.toggle('active', mode === 'wifi');
+  $('usbFields').hidden = mode !== 'usb';
+  $('wifiFields').hidden = mode !== 'wifi';
+}
+$('usbModeBtn').addEventListener('click', () => chooseMode('usb'));
+$('wifiModeBtn').addEventListener('click', () => chooseMode('wifi'));
+
+async function api(path, options={}){
+  const response = await fetch(API + path, { ...options, headers: {'Content-Type':'application/json', ...(options.headers||{})} });
+  const data = await response.json();
+  if(!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+async function refreshPorts(){
+  try{
+    const data = await api('/api/ports');
+    const select = $('comPort');
+    const previous = select.value;
+    select.innerHTML = '';
+    if(!data.ports.length){ select.add(new Option('ไม่พบ COM Port','')); }
+    data.ports.forEach(p => select.add(new Option(`${p.device} — ${p.description}`, p.device)));
+    if(previous && [...select.options].some(o => o.value === previous)) select.value = previous;
+  }catch(err){ $('errorText').textContent = 'Backend ยังไม่พร้อม: ' + err.message; }
+}
+$('refreshPorts').addEventListener('click', refreshPorts);
+
+$('connectBtn').addEventListener('click', async () => {
+  $('errorText').textContent = '';
+  try{
+    let body;
+    if(selectedMode === 'usb'){
+      if(!$('comPort').value) throw new Error('กรุณาเลือก COM Port ของ ESP32');
+      body = {mode:'usb', port:$('comPort').value, baud:Number($('baud').value)};
+    }else{
+      const port = Number($('tcpPort').value);
+      if(port < 1024 || port > 65535) throw new Error('TCP Port ต้องอยู่ระหว่าง 1024–65535');
+      body = {mode:'wifi', tcp_port:port};
+    }
+    const result = await api('/api/connect', {method:'POST', body:JSON.stringify(body)});
+    $('connectionText').textContent = result.message;
+  }catch(err){ $('errorText').textContent = err.message; }
+});
+$('disconnectBtn').addEventListener('click', async () => {
+  try{ await api('/api/disconnect',{method:'POST',body:'{}'}); }catch(err){ $('errorText').textContent = err.message; }
+});
+
+function sensorTag(id, packet){
+  const el = $(id);
+  if(!packet){el.textContent='WAITING';el.className='tag wait';return 'รอข้อมูล';}
+  const age = (Date.now() - new Date(packet.received_at).getTime())/1000;
+  if(age > 8){el.textContent='STALE';el.className='tag bad';return `ข้อมูลล่าสุด ${age.toFixed(1)} วินาทีที่แล้ว`;}
+  if(packet.status === 'VALID'){el.textContent='ONLINE';el.className='tag ok';}
+  else{el.textContent=packet.status;el.className='tag bad';}
+  return `SEQ ${packet.sequence} · ${age.toFixed(1)} วินาทีที่แล้ว`;
+}
+function drawHeatmap(pixels){
+  const canvas=$('heatmap'), ctx=canvas.getContext('2d');
+  ctx.fillStyle='#101827';ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(!Array.isArray(pixels) || pixels.length!==768){ctx.fillStyle='#cbd5e1';ctx.font='20px Segoe UI';ctx.fillText('Waiting for MLX90640 data',24,42);return;}
+  const valid=pixels.filter(v=>v!==null && Number.isFinite(v));
+  if(!valid.length)return;
+  let min=Math.min(...valid), max=Math.max(...valid); if(max-min<0.01)max=min+1;
+  const cw=canvas.width/32,ch=canvas.height/24;
+  pixels.forEach((v,i)=>{
+    if(v===null){ctx.fillStyle='#374151';}else{
+      const t=(v-min)/(max-min); const hue=240-(240*t); const light=30+25*t;
+      ctx.fillStyle=`hsl(${hue},90%,${light}%)`;
+    }
+    ctx.fillRect((i%32)*cw,Math.floor(i/32)*ch,Math.ceil(cw),Math.ceil(ch));
+  });
+}
+function drawLineChart(canvasId, series, suffix=''){
+  const canvas=$(canvasId), ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const all=series.flatMap(s=>s.values.filter(v=>v!==null && Number.isFinite(v)));
+  if(!all.length){ctx.fillStyle='#8290a5';ctx.font='16px Segoe UI';ctx.fillText('Waiting for data',20,35);return;}
+  let min=Math.min(0,...all),max=Math.max(...all);if(max-min<1)max=min+1;
+  const left=42,right=12,top=12,bottom=28,plotW=w-left-right,plotH=h-top-bottom;
+  ctx.strokeStyle='#e8edf4';ctx.lineWidth=1;ctx.font='11px Segoe UI';ctx.fillStyle='#78869b';
+  for(let i=0;i<=4;i++){const y=top+plotH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max-(max-min)*i/4).toFixed(0),5,y+4);}
+  series.forEach(s=>{
+    if(!s.values.length)return;ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.beginPath();
+    s.values.forEach((v,i)=>{const x=left+(s.values.length<=1?0:i/(s.values.length-1))*plotW;const y=top+(max-v)/(max-min)*plotH;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  });
+  let lx=left+4;series.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx, h-15, 12, 3);ctx.fillStyle='#5c6b80';ctx.fillText(s.name,lx+17,h-10);lx+=Math.max(90,s.name.length*8+35);});
+}
+function renderCharts(history){
+  const pms=history.filter(x=>x.sensor_id===1).slice(-60), co=history.filter(x=>x.sensor_id===2).slice(-60);
+  const pm25=pms.map(x=>x.data.pm25).filter(Number.isFinite),pm10=pms.map(x=>x.data.pm10).filter(Number.isFinite);
+  const coVals=co.map(x=>x.data.co_ppm).filter(Number.isFinite);
+  const temps=pms.map(x=>x.data.temperature).filter(Number.isFinite), hum=pms.map(x=>x.data.humidity).filter(Number.isFinite);
+  drawLineChart('pmChart',[{name:'PM2.5',values:pm25,color:'#2563eb'},{name:'PM10',values:pm10,color:'#f59e0b'}]);
+  drawLineChart('coChart',[{name:'CO ppm',values:coVals,color:'#0f9d78'}]);
+  drawLineChart('envChart',[{name:'Temp °C',values:temps,color:'#ef6a45'},{name:'Humidity %',values:hum,color:'#4299e1'}]);
+}
+
+function render(state){
+  lastState=state;
+  $('apiPill').className='api-pill online';$('apiPill').innerHTML='<span class="dot"></span><span>Backend Online</span>';
+  $('connectionText').textContent=state.connection_message || '—';
+  $('connectionBadge').textContent=state.connected?'CONNECTED':(state.server_running?'WAITING FOR ESP32':'NOT CONNECTED');
+  $('connectionBadge').className='pill '+(state.connected?'online':state.server_running?'warn':'offline');
+  $('errorText').textContent=state.last_error || '';
+  setText('packetCount',state.packet_count);setText('crcErrors',state.crc_errors);setText('malformed',state.malformed);
+  const latest=state.latest||{};const p=latest['1'],c=latest['2'],m=latest['3'];
+  const active=[p,c,m].filter(x=>x && (Date.now()-new Date(x.received_at).getTime())<8000).length;
+  setText('activeSensors',`${active} / 3`);
+  setText('lastUpdate',[p,c,m].filter(Boolean).map(x=>x.received_at.split('T').pop()).sort().pop()||'—');
+  setText('pmsFoot',sensorTag('pmsStatus',p));setText('coFoot',sensorTag('coStatus',c));setText('mlxFoot',sensorTag('mlxStatus',m));
+  const pd=p?.data||{};
+  ['pm1','pm25','pm10','pc03','pc05','pc10','pc25','pc50','pc100'].forEach(k=>setText(k,pd[k]===undefined?'—':pd[k]));
+  setText('hcho',pd.hcho_raw===undefined?'—':pd.hcho_raw);
+  setText('pmsTemp',fmt(pd.temperature));setText('humidity',fmt(pd.humidity));
+  const cd=c?.data||{};setText('coPpm',fmt(cd.co_ppm));setText('coRaw',cd.co_raw??'—');setText('coScale',cd.co_full_scale??'—');
+  setText('coChecksum',`Sensor checksum: ${cd.sensor_checksum_ok===true?'PASS':cd.sensor_checksum_ok===false?'FAIL':'—'}`);
+  const md=m?.data||{};setText('thermalMin',fmt(md.thermal_min));setText('thermalMean',fmt(md.thermal_mean));setText('thermalMax',fmt(md.thermal_max));
+  setText('validPixels',md.pixel_count_valid===undefined?'—':`${md.pixel_count_valid} / 768`);setText('thermalState',m?m.status:'Waiting');setText('mlxSequence',m?m.sequence:'—');drawHeatmap(md.pixels);
+  renderCharts(state.history||[]);
+}
+
+async function poll(){
+  try{const state=await api('/api/state');render(state);}
+  catch(err){$('apiPill').className='api-pill offline';$('apiPill').innerHTML='<span class="dot"></span><span>Backend Offline</span>';$('errorText').textContent='ไม่พบ Python Backend — กรุณาเปิด start_backend.bat';}
+}
+async function init(){await refreshPorts();await poll();setInterval(poll,800);setInterval(refreshPorts,5000);}
+init();
+</script>
+</body>
+</html>
